@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "providers": [
+    {
+      "id": "openai-compat",
+      "label": "OpenAI Compatible",
+      "base_url": "https://api.example.com/v1",
+      "model": "example-model"
+    }
+  ],
+  "active_provider": "openai-compat",
+  "active_model": "example-model",
+  "voice": {
+    "language": "zh-CN",
+    "mode": "push",
+    "stt": "auto",
+    "tts": "auto",
+    "voice": ""
+  },
+  "security": {
+    "require_confirm": true,
+    "allowed_dirs": []
+  }
+}

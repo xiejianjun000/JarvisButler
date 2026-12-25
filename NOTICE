@@ -1,0 +1,8 @@
+JarvisButler
+Copyright 2026 JarvisButler contributors
+
+Licensed under the Apache License, Version 2.0.
+See LICENSE for the full license text.
+
+This project uses only Python standard library modules at runtime in v0.1.0.
+Optional dependencies and third-party notices are listed in THIRD_PARTY_NOTICES.md.

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JarvisButler · 贾维斯智能管家</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">JB</div>
+        <div><strong>JarvisButler</strong><small>你的电脑 · 你的 AI · 你做主</small></div>
+      </div>
+      <button class="btn primary block" id="newChat">+ 新对话</button>
+      <div class="side-label">对话</div>
+      <div id="sessions" class="sessions"></div>
+      <div class="side-foot">
+        <button class="btn ghost block" id="openDoctor">系统自检</button>
+        <button class="btn ghost block" id="openSettings">模型与设置</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="title">JarvisButler</div>
+        <div class="top-actions">
+          <div class="picker-wrap">
+            <button class="model-chip" id="modelChip" aria-haspopup="listbox" aria-expanded="false">
+              <span class="dot" id="modelDot"></span><span id="modelName">选择模型</span><span class="caret">▾</span>
+            </button>
+            <div class="picker" id="picker" hidden></div>
+          </div>
+          <button class="btn ghost" id="toggleVoice" title="语音播报开关">语音：开</button>
+        </div>
+      </header>
+
+      <section class="doctor" id="doctorPanel" hidden></section>
+      <section class="chat" id="chat">
+        <div class="empty" id="empty">
+          <h1>你好，我是贾维斯</h1>
+          <p>选一个模型，然后直接打字或说话。文字和语音共用同一个模型，不用分别配置。</p>
+          <div class="hints">
+            <span>你好，介绍一下你自己</span>
+            <span>帮我整理今天的工作要点</span>
+            <span>解释一下什么是非甲烷总烃</span>
+          </div>
+        </div>
+        <div id="messages"></div>
+      </section>
+
+      <footer class="composer">
+        <div class="composer-box">
+          <button class="icon-btn" id="micBtn" title="按住或点击开始说话">🎙</button>
+          <textarea id="input" rows="1" placeholder="输入内容，或点麦克风说话…"></textarea>
+          <button class="btn primary" id="sendBtn">发送</button>
+          <button class="btn danger" id="stopBtn" hidden>停止</button>
+        </div>
+        <div class="composer-note" id="status">未连接模型 · 点击右上角选择模型或进入「模型与设置」</div>
+      </footer>
+    </main>
+  </div>
+
+  <div class="modal" id="settingsModal" hidden>
+    <div class="modal-card">
+      <div class="modal-head"><h2>模型与设置</h2><button class="icon-btn" id="closeSettings">✕</button></div>
+      <div class="modal-body">
+        <h3>连接模型</h3>
+        <p class="muted">支持任意 OpenAI 兼容网关、Gemini、Anthropic 和本地 Ollama。密钥只存系统钥匙串或环境变量，不写入配置文件。</p>
+        <div class="grid">
+          <label>类型
+            <select id="pType">
+              <option value="openai-compat">OpenAI Compatible（推荐）</option>
+              <option value="gemini-gateway">Gemini 网关（Bearer）</option>
+              <option value="gemini">Google Gemini 原生</option>
+              <option value="anthropic">Anthropic</option>
+              <option value="ollama">Ollama（本地）</option>
+            </select>
+          </label>
+          <label>Base URL <input id="pBase" placeholder="https://api.example.com/v1"></label>
+          <label>默认模型 <input id="pModel" placeholder="留空则自动获取模型列表"></label>
+          <label>API Key <input id="pKey" type="password" placeholder="可选：直接保存到系统钥匙串"></label>
+        </div>
+        <button class="btn primary" id="addProvider">保存连接</button>
+        <div id="providerList" class="provider-list"></div>
+
+        <h3>语音</h3>
+        <div class="grid">
+          <label>识别语言 <select id="vLang"><option value="zh-CN">中文 zh-CN</option><option value="en-US">English</option></select></label>
+          <label>输入方式 <select id="vMode"><option value="push">点击说话</option><option value="continuous">连续对话（本地静音断句）</option></select></label>
+        </div>
+        <button class="btn" id="saveVoice">保存语音设置</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/voice.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
