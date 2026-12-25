@@ -19,9 +19,30 @@ from .voice import stt, tts
 WEB_DIR = Path(__file__).parent / "web"
 
 
+def _autodetect_local(cfg: dict[str, Any]) -> None:
+    """First-run convenience: connect to a running local Ollama without any API key."""
+    if cfg.get("active_provider") or (cfg.get("providers") or []):
+        return
+    try:
+        local = providers.OllamaProvider(timeout=2.0)
+        models = local.list_models()
+    except Exception:
+        return
+    if not models:
+        return
+    preferred = next((m for m in models if "r1" not in m.id.lower() and "think" not in m.id.lower()), models[0])
+    item = {"id": "ollama", "label": providers.LABELS["ollama"],
+            "base_url": local.base_url, "model": preferred.id}
+    config.upsert_provider(cfg, item)
+    cfg["active_provider"] = "ollama"
+    cfg["active_model"] = preferred.id
+    config.save(cfg)
+
+
 class App:
     def __init__(self, cfg: dict[str, Any] | None = None):
         self.cfg = cfg if cfg is not None else config.load()
+        _autodetect_local(self.cfg)
         self.store = Store()
         self.router = Router(self.cfg, self.store)
         self.plugins = PluginHub(self.cfg)

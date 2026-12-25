@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import urllib.request
 from typing import Any, Iterator
 
 from .base import ModelInfo, Provider, ProviderError, guess_capabilities
@@ -34,10 +35,10 @@ class OllamaProvider(Provider):
     def stream_chat(self, model: str, messages: list[dict[str, Any]], **kwargs: Any) -> Iterator[dict[str, Any]]:
         payload = {"model": model or self.model, "messages": messages, "stream": True}
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-        req = __import__("urllib.request", fromlist=["Request"]).Request(
+        req = urllib.request.Request(
             self.url("/api/chat"), data=body, headers={"Content-Type": "application/json"}, method="POST")
         try:
-            with __import__("urllib.request").urlopen(req, timeout=self.timeout) as resp:
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
                 for raw_line in resp:
                     if self._cancel.is_set():
                         return
