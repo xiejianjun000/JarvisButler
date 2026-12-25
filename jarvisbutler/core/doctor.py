@@ -7,6 +7,7 @@ import sys
 from typing import Any
 
 from .. import config, credentials, providers
+from ..voice import local_asr
 from .router import Router
 
 
@@ -45,9 +46,10 @@ def run(cfg: dict[str, Any] | None = None) -> dict[str, Any]:
     else:
         add("模型连接", False, "尚未配置供应商", "在模型菜单中添加 API 地址与密钥")
 
-    browser = True  # The local UI only requires a modern browser.
-    add("语音输入", browser, "支持浏览器录音与上传；识别依赖所用模型服务",
-        "若模型支持音频输入可直接转写，否则需配置转录端点")
+    asr = local_asr.health()
+    add("离线语音识别", asr["ok"], asr["detail"],
+        "" if asr["ok"] else "安装 sherpa-onnx 并下载中文流式模型可启用离线识别")
+    add("语音采集", True, "浏览器录音上传；识别优先本地离线引擎，不依赖 Web Speech API")
     add("语音输出", True, "浏览器内置语音播报可用；可选服务端合成")
     add("本地工具", bool(shutil.which("ffmpeg")),
         "已检测到 ffmpeg" if shutil.which("ffmpeg") else "未检测到 ffmpeg（可选，用于音频转码）")

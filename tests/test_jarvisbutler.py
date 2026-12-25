@@ -149,11 +149,22 @@ class JarvisButlerTests(unittest.TestCase):
         _, body, _ = self.req("/api/doctor")
         d = json.loads(body)
         self.assertTrue(any(c["name"] == "模型连接" and c["ok"] for c in d["checks"]))
+        self.assertTrue(any(c["name"] == "离线语音识别" for c in d["checks"]))
         hub = PluginHub(self.app.cfg)
         hub.register(Plugin("echo", "Echo", permissions=["text"], handler=lambda text: text))
         blocked = hub.execute("echo", {"text": "hi"}, confirmed=False)
         self.assertTrue(blocked["needs_confirm"])
         self.assertEqual(hub.execute("echo", {"text": "hi"}, confirmed=True)["result"], "hi")
+
+    def test_offline_asr_when_model_present(self):
+        from jarvisbutler.voice import local_asr
+        if not local_asr.available():
+            self.skipTest("offline ASR model not installed")
+        sample = local_asr.model_dir() / "test_wavs" / "0.wav"
+        if not sample.exists():
+            self.skipTest("offline ASR sample wav not found")
+        text = local_asr.transcribe(sample.read_bytes(), sample.name, "zh-CN")
+        self.assertTrue(text and any("\u4e00" <= ch <= "\u9fff" for ch in text))
 
     def test_no_hardcoded_secrets_in_repo(self):
         pattern = re.compile(r"(sk-[A-Za-z0-9_-]{20,}|bce-v3/[A-Za-z0-9]{20,}|AKID[A-Za-z0-9]{20,})")

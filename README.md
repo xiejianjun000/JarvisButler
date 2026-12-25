@@ -10,8 +10,8 @@ JarvisButler is an open-source, cross-platform desktop AI assistant. Pick one mo
 
 - **One model choice**: the model you pick in the composer is used for both chat and speech.
 - **Provider agnostic**: OpenAI-compatible gateways, Gemini, Anthropic, and local Ollama through small adapters.
-- **Simple setup**: no Node.js, Rust, Python packages, or model downloads required for v0.1.0. Only Python 3.10+.
-- **Voice that degrades gracefully**: browser recording plus server STT when supported, browser speech synthesis fallback when server TTS is unavailable.
+- **Simple setup**: core needs only Python 3.10+ — no Node.js, Rust, or mandatory pip packages. Offline speech is an optional add-on.
+- **Offline speech first**: local sherpa-onnx streaming Chinese ASR transcribes on your machine without uploading audio and without Web Speech API. Falls back to an audio-capable model provider when offline ASR is not installed.
 - **One-click Doctor**: checks runtime, credentials, model connection, voice, and local tools.
 - **Secrets stay out of config**: API keys live in environment variables or the OS keyring, never in `config.json` or the repository.
 
@@ -48,16 +48,28 @@ python3 -m jarvisbutler set-key openai-compat
 
 `config.example.json` contains a non-secret example. Copy it to `~/.jarvisbutler/config.json` if you want to preconfigure providers.
 
+### Optional: offline Chinese speech recognition
+
+```bash
+pip install -e ".[voice]"
+mkdir -p ~/.jarvisbutler/models
+curl -L -o ~/.jarvisbutler/models/asr.tar.bz2 \
+  https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-small-ctc-zh-int8-2025-04-01.tar.bz2
+tar xjf ~/.jarvisbutler/models/asr.tar.bz2 -C ~/.jarvisbutler/models
+```
+
+Once installed, `/api/stt` uses the local streaming model first. Microphone capture is still handled by browser `MediaRecorder`; native audio capture and Silero VAD are pending.
+
 ## Architecture
 
 ```text
-Browser UI (text / voice / doctor)
+Browser UI (text / recording capture / doctor)
         ↕ localhost HTTP + SSE
-Local Python server (stdlib only)
+Local Python server (stdlib core)
         ↕
 Router → Provider adapters → Any model
         ↕              ↕
-SQLite sessions      STT / TTS dispatch
+SQLite sessions    Local sherpa-onnx ASR / TTS
         ↕
 PluginHub → permission gate → confirmed execution
 ```
@@ -71,7 +83,7 @@ Modules:
 | `jarvisbutler/core/session.py` | SQLite conversations and context |
 | `jarvisbutler/core/plugins.py` | Plugin registry, preview and confirmation gate |
 | `jarvisbutler/core/doctor.py` | One-click self-check |
-| `jarvisbutler/voice/` | STT and TTS dispatch |
+| `jarvisbutler/voice/` | Local offline ASR, provider STT fallback, TTS dispatch |
 | `jarvisbutler/web/` | Zero-build web UI |
 
 ## Security model
@@ -87,11 +99,11 @@ Modules:
 python3 -m unittest discover -s tests -v
 ```
 
-No third-party runtime dependencies are required for v0.1.0. Optional `keyring` enables OS keyring storage on macOS/Windows/Linux.
+The core has no third-party runtime dependencies. Optional extras: `keyring` for OS keyring storage, `.[voice]` for offline sherpa-onnx ASR.
 
 ## Status
 
-v0.1.0 is an early public release. Native installers, MCP client, and offline local speech models are on the [Roadmap](ROADMAP.md). CI is configured for Python 3.10–3.13 across macOS, Windows, and Linux.
+v0.1.0 is an early public release with offline Chinese streaming ASR included. Native installers, native audio capture, Silero VAD, and MCP client are on the [Roadmap](ROADMAP.md). CI is configured for Python 3.10–3.13 across macOS, Windows, and Linux.
 
 ## License
 
